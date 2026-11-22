@@ -23,6 +23,68 @@ const projects = [
     accent: ['#f6ad55', '#c05621']
   },
   {
+    slug: 'warehouse-process-automation',
+    title: 'Warehouse Process Automation',
+    year: '2026',
+    status: 'live',
+    featured: true,
+    summary:
+      'Scan-validation and workflow improvements for a live warehouse management system — picking, packing, receiving, replenishment and returns.',
+    description: [
+      'I work in a distribution centre as a hybrid warehouse operative and IT support person, so I see exactly where the process breaks down on the floor, then fix it in the system.',
+      'Highlights: step-by-step scan validation for bulk picking (location, pallet, SKU, quantity) so wrong picks are caught at the scanner instead of at dispatch; pick sequencing that follows FIFO and separates online from B2B orders; a packing flow with its own web template; guards against the same item being scanned twice on a return; and smarter receiving, unpacking and replenishment steps.',
+      'Everything runs on the live floor every day, so changes are tested with real pickers before they go wide. Company-specific details are deliberately left out of this write-up.'
+    ],
+    stack: ['SQL Server', 'T-SQL', 'WMS workflows', 'HTML / JavaScript'],
+    platform: 'Internal tooling',
+    accent: ['#f6ad55', '#9c4221']
+  },
+  {
+    slug: 'ops-dashboards',
+    title: 'Operations Dashboards & Reporting',
+    year: '2026',
+    status: 'live',
+    summary:
+      'Live dashboards and reports that give managers real-time visibility of warehouse moves, stock counts and transactions.',
+    description: [
+      'Managers kept asking the same questions — what still needs moving, who counted what, where are we against plan — and answering them by hand. I turned those into live SQL-backed dashboards and printable reports.',
+      'Examples include a bulk-move board for peak season, a per-user stock-count (cycle count) report, and a navigation index that ties the dashboards together so people can find the right one.'
+    ],
+    stack: ['SQL Server', 'SSRS', 'T-SQL'],
+    platform: 'Web dashboards',
+    accent: ['#4fd1c5', '#2c7a7b']
+  },
+  {
+    slug: 'erp-integrations-alerting',
+    title: 'ERP Integrations & Alerting',
+    year: '2026',
+    status: 'live',
+    summary:
+      'Glue between the warehouse system, the ERP and shipping — plus automatic Teams alerts when a sync fails.',
+    description: [
+      'The warehouse system, the ERP (Cin7 Core) and the shipping platform each hold part of the picture. I build the connections: creating draft stock adjustments in the ERP when stock is reclassified, and tracking down address and carrier issues in the shipping hand-off.',
+      'A PowerShell job watches for posting errors and sends a Microsoft Teams alert to the right managers, so problems are fixed the same day instead of surfacing in a month-end reconciliation.'
+    ],
+    stack: ['PowerShell', 'T-SQL', 'REST APIs', 'Microsoft Teams'],
+    platform: 'Back-end automation',
+    accent: ['#b794f4', '#6b46c1']
+  },
+  {
+    slug: 'it-ticketing',
+    title: 'Internal IT Ticketing',
+    year: '2026',
+    status: 'in-development',
+    summary:
+      'A small custom ticketing system for scanner problems, IT complaints and system-improvement requests on the warehouse floor.',
+    description: [
+      'Requests used to arrive by word of mouth and chat messages, which meant things got lost. This is a lightweight, locally hosted ticketing tool so issues and improvement ideas are logged, prioritised and closed properly.',
+      'It sits alongside the day-to-day IT support side of my role: scanners, Wi-Fi, networking and remote access.'
+    ],
+    stack: ['Web app', 'SQL', 'Networking'],
+    platform: 'Internal web app',
+    accent: ['#fc8181', '#c53030']
+  },
+  {
     slug: 'statnav',
     title: 'StatNav',
     year: '2026–',

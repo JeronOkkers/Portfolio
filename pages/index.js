@@ -66,13 +66,13 @@ const toolkit = {
 
 const Hero = () => (
   <Box position="relative" overflow="hidden">
-    <HeroArt position="absolute" left={0} right={0} bottom={0} top={{ base: 'auto', sm: '34%', lg: 0 }} h={{ base: '430px', sm: 'auto' }} />
     <Container
       position="relative"
+      zIndex={1}
       maxW="container.xl"
       px={[4, 6, 8]}
       pt={{ base: 20, sm: 28, lg: 40 }}
-      minH={{ base: 'clamp(610px, 100svh, 690px)', sm: '900px', lg: 'min(860px, 96vh)' }}
+      minH={{ lg: 'min(860px, 96vh)' }}
     >
       <Heading as="h1" fontSize={{ base: 'clamp(1.9rem, 9vw, 3.2rem)', xl: '4.2rem' }} lineHeight={1.12} maxW="10.5em" mb={{ base: 3, sm: 5 }}>
         Somebody has to know where everything is
@@ -90,6 +90,12 @@ const Hero = () => (
         </Button>
       </HStack>
     </Container>
+    <HeroArt
+      position={{ base: 'relative', lg: 'absolute' }}
+      inset={{ lg: 0 }}
+      mt={{ base: 3, lg: 0 }}
+      h={{ base: '300px', sm: '420px', md: '500px', lg: 'auto' }}
+    />
   </Box>
 )
 

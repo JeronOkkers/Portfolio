@@ -1,4 +1,5 @@
-// The home page scene: a traveller with a lantern in an endless warehouse.
+// The home page scene: someone with a lantern, and their cat, in an endless
+// but cosy warehouse.
 // Moving the mouse carries a second pool of light across the shelves.
 // Original art.
 import { useEffect, useRef } from 'react'
@@ -21,6 +22,10 @@ const fireflies = [
   [640, 450, 3], [910, 420, 2.5], [980, 510, 3.5], [700, 380, 2], [1060, 450, 2],
   [590, 560, 2.5], [870, 350, 2], [480, 600, 2], [1130, 580, 2.5]
 ]
+
+// hanging lamps: x, cord length, size. The ones left of 700 would sit behind the
+// headline on a wide screen, so they only show when the copy is above the scene.
+const lamps = [[300, 300, 0.8], [610, 340, 0.8], [742, 330, 1], [960, 300, 1.1], [1118, 196, 0.9]]
 
 const svgProps = {
   viewBox: VIEW,
@@ -55,14 +60,17 @@ const HeroArt = props => {
   }, [])
 
   return (
-    <Box ref={root} aria-hidden="true" overflow="hidden" {...props}>
+    <Box aria-hidden="true" overflow="hidden" {...props}>
+      {/* on phones the scene is shifted so the traveller stands in the middle */}
+      <Box ref={root} position="absolute" top={0} left={0} bottom={{ base: '-56px', sm: 0 }} right={{ base: 'calc(50% - 334px)', sm: 0 }}>
       {/* drawn wider than most screens and pinned to the right, so a wide
           monitor shows more shelves instead of zooming in */}
       <svg {...svgProps}>
         <defs>
           <radialGradient id="ha-mist" gradientUnits="userSpaceOnUse" cx="790" cy="480" r="900">
-            <stop offset="0" stopColor="#8fb9cc" />
-            <stop offset=".38" stopColor="#3f6d88" />
+            <stop offset="0" stopColor="#c9c3ae" />
+            <stop offset=".16" stopColor="#8fb0b8" />
+            <stop offset=".42" stopColor="#3f6d88" />
             <stop offset=".75" stopColor="#17324f" />
             <stop offset="1" stopColor="#0b1626" />
           </radialGradient>
@@ -108,6 +116,14 @@ const HeroArt = props => {
         <path d={nearLit} fill="#d9a45c" opacity=".55" />
         <rect x="-900" width="2180" height="670" fill="url(#ha-veil)" />
         <rect x="-900" width="2180" height="210" fill="url(#ha-top)" />
+        {lamps.map(([x, y, k]) => (
+          <g key={x} className={x < 700 ? 'lamp-low' : x < 800 ? 'lamp-mid' : undefined} transform={`translate(${x} ${y}) scale(${k})`}>
+            <path d="M0 -480 V-14" stroke="#0b1626" strokeWidth="3" />
+            <circle cy="14" r="120" fill="url(#ha-glow)" opacity=".6" />
+            <path d="M-20 4 Q-18 -16 0 -16 Q18 -16 20 4 Z" fill="#1b3550" />
+            <path d="M-9 4 H9 Q9 17 0 17 Q-9 17 -9 4 Z" fill="#fff3cf" />
+          </g>
+        ))}
       </svg>
 
       <Box
@@ -130,19 +146,46 @@ const HeroArt = props => {
         <path d="M-900 664 H0 Q220 652 430 662 T860 656 T1280 664 V762 H-900 Z" fill="url(#ha-ground)" />
         <path d="M700 660 Q820 646 960 659 Q900 668 826 667 Q750 668 700 660 Z" fill="#e0ab62" opacity=".55" />
 
+        {/* the traveller, from behind */}
         <g transform="translate(772 520)">
-          <path d="M-36 142 Q-44 74 -16 38 Q4 26 22 40 Q48 78 42 142 Q24 134 6 143 Q-14 133 -36 142 Z" fill="#0d1b30" />
-          <path d="M22 40 Q48 78 42 142 L30 137 Q34 84 14 42 Z" fill="#d9a45c" />
-          <path d="M-24 40 Q-32 0 2 -12 Q34 -2 28 40 Q2 56 -24 40 Z" fill="#14263f" />
-          <path d="M28 40 Q34 -2 2 -12 Q22 6 18 45 Z" fill="#e0ab62" />
-          <path d="M-10 -10 Q-12 -32 6 -36 Q0 -24 8 -22 Q18 -34 26 -26 Q16 -18 14 -6 Z" fill="#0d1b30" />
-          <path d="M-20 50 Q4 66 28 50 L24 60 Q4 74 -18 60 Z M-16 58 Q-52 66 -74 54 Q-60 78 -20 70 Z" fill="#b04e44" />
-          <path d="M30 74 L56 30" stroke="#0d1b30" strokeWidth="7" strokeLinecap="round" />
-          <path d="M46 36 Q46 20 57 20 Q68 20 68 36" fill="none" stroke="#0d1b30" strokeWidth="3.500" />
+          <path d="M-10 128 H6 V146 H-14 Z M14 128 H30 V146 H12 Z" fill="#3a2a2c" />
+          <path d="M-34 134 Q-42 74 -18 44 Q2 34 24 44 Q46 76 40 134 Q4 142 -34 134 Z" fill="#2f6488" />
+          <path d="M24 44 Q46 76 40 134 L27 136 Q34 84 14 42 Z" fill="#ffcf85" />
+          <path d="M-24 104 H20 V108 H-24 Z" fill="#24506e" />
+          <path d="M-12 26 H16 V48 H-12 Z" fill="#a9694f" />
+          <path d="M-22 44 Q2 60 27 44 L25 56 Q4 69 -20 56 Z M-16 53 Q-46 58 -64 46 Q-54 72 -18 66 Z" fill="#d9614f" />
+          <path d="M-28 22 Q-38 8 -26 -4 Q-26 -20 -10 -20 Q0 -32 14 -24 Q30 -24 31 -8 Q42 4 33 18 Q34 34 18 36 Q4 44 -10 37 Q-26 37 -28 22 Z" fill="#4a3030" />
+          <path d="M14 -24 Q30 -24 31 -8 Q42 4 33 18 Q34 34 18 36 Q26 24 21 12 Q27 0 18 -8 Q20 -18 14 -24 Z" fill="#e39a5c" />
+          <path d="M28 72 L55 32" stroke="#2f6488" strokeWidth="11" strokeLinecap="round" />
+          <circle cx="56" cy="29" r="6" fill="#a9694f" />
+          <path d="M46 36 Q46 20 57 20 Q68 20 68 36" fill="none" stroke="#4a3527" strokeWidth="3.500" />
           <path d="M43 38 H71 L75 70 H39 Z" fill="#fffdf0" />
           <path d="M57 46 Q66 56 57 65 Q48 56 57 46 Z" fill="#ff9d3c" />
-          <path d="M41 32 H73 L70 40 H44 Z M37 68 H77 V76 H37 Z" fill="#0d1b30" />
-          <path d="M43 40 L40 68 M71 40 L74 68" stroke="#0d1b30" strokeWidth="3" />
+          <path d="M41 32 H73 L70 40 H44 Z M37 68 H77 V76 H37 Z" fill="#4a3527" />
+          <path d="M43 40 L40 68 M71 40 L74 68" stroke="#4a3527" strokeWidth="3" />
+        </g>
+
+        {/* the cat */}
+        <g transform="translate(878 604)">
+          <path d="M34 52 Q58 52 54 32 Q53 24 47 27" fill="none" stroke="#e08a4a" strokeWidth="7" strokeLinecap="round" />
+          <path d="M6 58 Q2 34 14 24 Q30 20 38 36 Q44 50 40 58 Z" fill="#f0a35e" />
+          <path d="M-1 14 L0 -3 L10 5 H18 L28 -3 L29 14 Q30 29 14 30 Q-2 29 -1 14 Z" fill="#f0a35e" />
+          <path d="M8 58 Q8 42 15 36 Q21 44 20 58 Z" fill="#fff1dc" />
+          <path d="M10 5 L12 11 M14 4 V11 M18 5 L16 11 M39 42 L33 44 M40 49 L34 50" stroke="#c96f35" strokeWidth="2.500" strokeLinecap="round" />
+          <path d="M4 17 q3 -4 6 0 M18 17 q3 -4 6 0" fill="none" stroke="#3a2a2c" strokeWidth="2.200" strokeLinecap="round" />
+          <path d="M12.500 21 H15.500 L14 23 Z" fill="#d9614f" />
+        </g>
+
+        {/* parcels waiting to go out */}
+        <g>
+          <path d="M1108 600 H1186 V670 H1108 Z" fill="#b57f4c" />
+          <path d="M1108 600 H1122 V670 H1108 Z" fill="#dba468" />
+          <path d="M1142 600 H1156 V624 H1142 Z" fill="#f3dfbd" />
+          <path d="M1180 574 H1284 V672 H1180 Z" fill="#94663f" />
+          <path d="M1180 574 H1194 V672 H1180 Z" fill="#c48d55" />
+          <path d="M1226 574 H1242 V606 H1226 Z" fill="#e3caa2" />
+          <path d="M1124 556 H1174 V600 H1124 Z" fill="#a8743f" />
+          <path d="M1124 556 H1134 V600 H1124 Z" fill="#dba468" />
         </g>
 
         <g fill="#ffe3a3">
@@ -150,9 +193,9 @@ const HeroArt = props => {
             <circle key={x} className="firefly" cx={x} cy={y} r={r} style={{ animationDelay: `${-i * 1.3}s`, animationDuration: `${8 + (i % 4) * 2}s` }} />
           ))}
         </g>
-        <path d="M1280 760 V560 Q1250 620 1240 690 Q1220 610 1196 590 Q1204 680 1180 720 Q1160 690 1138 676 Q1150 730 1120 760 Z" fill="#060d18" />
         <rect x="-900" y="690" width="2180" height="72" fill="url(#ha-out)" />
       </svg>
+      </Box>
     </Box>
   )
 }

@@ -77,6 +77,16 @@ const Navbar = ({ path }) => (
           </NavLink>
         ))}
         <Link
+          href="/play/pick-path.html"
+          fontSize="md"
+          fontWeight={500}
+          textDecoration="none"
+          color="var(--ink-soft)"
+          _hover={{ color: 'var(--ink)', textDecoration: 'none' }}
+        >
+          Game
+        </Link>
+        <Link
           href="https://github.com/JeronOkkers"
           target="_blank"
           fontSize="md"
@@ -108,6 +118,9 @@ const Navbar = ({ path }) => (
                   {l.label}
                 </MenuItem>
               ))}
+              <MenuItem as="a" href="/play/pick-path.html" bg="transparent">
+                Play Pick Path
+              </MenuItem>
               <MenuItem as={Link} href="https://github.com/JeronOkkers" target="_blank" bg="transparent">
                 GitHub
               </MenuItem>

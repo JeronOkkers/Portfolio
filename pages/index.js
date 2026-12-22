@@ -1,5 +1,5 @@
 import NextLink from 'next/link'
-import { Box, Button, Container, Grid, GridItem, Heading, Link, SimpleGrid, Text } from '@chakra-ui/react'
+import { Box, Button, Container, Grid, GridItem, Heading, HStack, Link, SimpleGrid, Text } from '@chakra-ui/react'
 import Layout from '../components/layouts/article'
 import SectionHeading from '../components/section-heading'
 import Paragraph from '../components/paragraph'
@@ -66,24 +66,29 @@ const toolkit = {
 
 const Hero = () => (
   <Box position="relative" overflow="hidden">
-    <HeroArt position="absolute" left={0} right={0} bottom={0} top={{ base: '46%', sm: '38%', lg: 0 }} />
+    <HeroArt position="absolute" left={0} right={0} bottom={0} top={{ base: 'auto', sm: '34%', lg: 0 }} h={{ base: '430px', sm: 'auto' }} />
     <Container
       position="relative"
       maxW="container.xl"
       px={[4, 6, 8]}
-      pt={{ base: 28, lg: 40 }}
-      minH={{ base: '780px', sm: '900px', lg: 'min(860px, 96vh)' }}
+      pt={{ base: 20, sm: 28, lg: 40 }}
+      minH={{ base: 'clamp(610px, 100svh, 690px)', sm: '900px', lg: 'min(860px, 96vh)' }}
     >
-      <Heading as="h1" fontSize={{ base: 'clamp(2.1rem, 10vw, 3.2rem)', xl: '4.2rem' }} lineHeight={1.12} maxW="10.5em" mb={5}>
+      <Heading as="h1" fontSize={{ base: 'clamp(1.9rem, 9vw, 3.2rem)', xl: '4.2rem' }} lineHeight={1.12} maxW="10.5em" mb={{ base: 3, sm: 5 }}>
         Somebody has to know where everything is
       </Heading>
-      <Text fontSize={{ base: 'lg', lg: '1.45rem' }} lineHeight={1.5} maxW="29em" mb={8}>
+      <Text fontSize={{ base: 'md', sm: 'lg', lg: '1.45rem' }} lineHeight={1.45} maxW="29em" mb={{ base: 5, sm: 8 }}>
         I&apos;m Jeron, a developer in Cape Town. By day I look after the systems
         in a warehouse. After hours it&apos;s apps, games and a lot of anime.
       </Text>
-      <Button as={NextLink} href="/works" variant="ink" h="54px" px={7} fontSize="lg">
-        See my work
-      </Button>
+      <HStack spacing={3}>
+        <Button as={NextLink} href="/works" variant="ink" h={{ base: '48px', sm: '54px' }} px={{ base: 5, sm: 7 }} fontSize={{ base: 'md', sm: 'lg' }}>
+          See my work
+        </Button>
+        <Button as="a" href="/play/pick-path.html" variant="paper" bg="rgba(11, 22, 38, 0.7)" h={{ base: '48px', sm: '54px' }} px={{ base: 5, sm: 7 }} fontSize={{ base: 'md', sm: 'lg' }}>
+          Play the game
+        </Button>
+      </HStack>
     </Container>
   </Box>
 )

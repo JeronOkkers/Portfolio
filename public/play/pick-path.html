@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pick Path - Jeron Okkers</title>
+<meta name="description" content="A small 3D warehouse game. Plan your route to every pick, then race an algorithm that always finds the shortest one.">
+<link rel="icon" href="/favicon.ico">
+<style>
+@font-face{font-family:'Marcellus';src:url(/play/vendor/marcellus-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Alegreya Sans';font-weight:500;src:url(/play/vendor/alegreya-sans-latin-500-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Alegreya Sans';font-weight:700;src:url(/play/vendor/alegreya-sans-latin-700-normal.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--bg:#0b1626;--card:#12273f;--ink:#f4f9fb;--mute:#b9ceda;--line:#35536c;--outline:#35536c;--you:#ee8a74;--algo:#8fc7dc;--pin:#ffd68a;--on:#0b1626}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 17px/1.4 'Alegreya Sans',system-ui,sans-serif}
+button{border-radius:6px;font:inherit;cursor:pointer;border:1px solid var(--outline);min-height:40px;padding:0 14px;background:var(--card);color:var(--ink);font-weight:700}
+button:hover:not(:disabled){background:var(--pin);color:var(--on)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.title{position:fixed;left:20px;top:16px;pointer-events:none;max-width:min(420px,70vw)}
+.title a{pointer-events:auto;color:var(--ink);font-weight:700;text-decoration-color:var(--pin);text-decoration-thickness:3px;text-underline-offset:4px}
+.title h1{margin:8px 0 0;font:400 clamp(30px,4vw,46px)/1.1 'Marcellus',Georgia,serif}
+.title p{margin:4px 0 0;color:var(--mute)}
+.legend{position:fixed;left:20px;bottom:18px;display:flex;gap:14px;align-items:center;font-size:16px;color:var(--mute);flex-wrap:wrap}
+.legend i{display:inline-block;width:13px;height:13px;border:1px solid var(--outline);margin-right:6px;vertical-align:-1px}
+.panel{border-radius:8px;position:fixed;right:16px;top:16px;bottom:16px;width:320px;background:var(--card);border:1px solid var(--outline);display:flex;flex-direction:column;overflow:hidden}
+.ph{padding:14px 16px 12px;border-bottom:1px solid var(--outline)}
+.ph b{font-size:20px}.ph small{display:block;color:var(--mute);font-size:16px;margin-top:2px}
+.seg{display:flex;gap:4px;margin-top:10px}
+.seg button{flex:1;min-height:36px;font-size:16px;padding:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.list{flex:1;overflow-y:auto;padding:6px 8px;margin:0;list-style:none}
+.list button{display:grid;width:100%;text-align:left;border:0;background:none;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:8px;font-weight:500}
+.list .n{width:28px;height:28px;border:1px solid var(--outline);display:grid;place-items:center;font-weight:700;font-size:16px;background:var(--pin);color:var(--on)}
+.list .sel .n{background:var(--you)}
+.list .code{font-weight:700;white-space:nowrap}.list .prod{font-size:16px}
+.list .ok{font-size:12px;white-space:nowrap;display:flex;gap:4px}
+.list .ok span{width:18px;height:18px;display:grid;place-items:center;color:var(--on);font-weight:700;font-size:12px}
+.pf{padding:12px 14px 14px;border-top:1px solid var(--outline);display:grid;gap:8px}
+.row{display:flex;gap:8px}.row button{flex:1;padding:0 8px}
+.go{background:var(--you);color:var(--on);min-height:48px;font-size:17px;border-width:1px}
+.hint{font-size:16px;color:var(--mute);margin:0}
+details{font-size:16px;color:var(--mute);max-height:34vh;overflow:auto}details summary{cursor:pointer;color:var(--ink);font-weight:700}
+details p{margin:6px 0}
+@media(max-width:760px){.panel{border-radius:8px;left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:46vh}.legend{display:none}.title{left:14px;top:12px}}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;font-size:16px;transform:translate(12px,12px);display:none;white-space:nowrap}
+.res{position:fixed;inset:0;display:none;place-items:center;background:rgba(20,14,28,.55);padding:16px}
+.res.on{display:grid}
+.card{border-radius:8px;background:var(--card);border:1px solid var(--outline);padding:24px;width:min(440px,100%)}
+.card .big{font:400 clamp(32px,8vw,46px)/1.1 'Marcellus',Georgia,serif}
+.card .verdict{font-size:20px;font-weight:700;margin:6px 0 14px}
+.bars{display:grid;gap:8px;margin-bottom:14px}
+.bar{display:grid;grid-template-columns:86px 1fr 64px;gap:8px;align-items:center}
+.bar div{height:16px;border:1px solid var(--outline)}.bar b{text-align:right;white-space:nowrap}
+.seq{font-size:16px;color:var(--mute);margin:0 0 16px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D warehouse"></canvas>
+<div class="title"><a href="/works/pick-path">Back to the site</a><h1>Pick Path</h1><p>Plan the shortest pick route, then race the algorithm.</p></div>
+<div class="legend"><span><i style="background:var(--you)"></i>You</span><span><i style="background:var(--algo)"></i>Algorithm</span><span><i style="background:#4caf6a"></i>Dispatch</span><span>Drag to rotate, scroll or pinch to zoom</span></div>
+
+<aside class="panel" id="panel">
+  <div class="ph"><b id="orderTitle">Order</b><small id="status" role="status">Tap the pins in the order you'd pick them.</small>
+    <div class="seg" id="seg" role="group" aria-label="Number of picks"></div></div>
+  <ul class="list" id="list"></ul>
+  <div class="pf">
+    <div class="row"><button id="undo">Undo</button><button id="clear">Clear</button><button id="new">New order</button></div>
+    <button class="go" id="race" disabled>Race the algorithm</button>
+    <p class="hint" id="stats"></p>
+    <details><summary>How the algorithm works</summary>
+      <p>The floor is a grid: pickers can only walk the aisles and the three cross-aisles. Walking distance between every pick face comes from a breadth-first search over that grid.</p>
+      <p>The best order is then solved exactly with Held–Karp dynamic programming, the classic travelling-salesman solver. It needs about n²·2ⁿ steps, which is instant for a pick list of 10.</p>
+      <p>Real warehouse systems often use simpler rules (S-shape, largest gap, nearest neighbour) because they are fast and easy for pickers to follow. Try beating them by eye.</p>
+    </details>
+  </div>
+</aside>
+<div class="tip" id="tip"></div>
+<div class="res" id="res" role="dialog" aria-modal="true" aria-labelledby="effTxt"><div class="card">
+  <div class="big" id="effTxt"></div><div class="verdict" id="verdict"></div>
+  <div class="bars" id="bars"></div><p class="seq" id="seq"></p>
+  <div class="row"><button id="retry">Retry this order</button><button class="go" id="again" style="min-height:44px">New order</button></div>
+</div></div>
+
+<script type="importmap">{"imports":{"three":"/play/vendor/three.module.min.js","three/addons/controls/OrbitControls.js":"/play/vendor/OrbitControls.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- warehouse layout ----------
+const COLS = ['R','A','R','R','A','R','R','A','R','R','A','R'];
+const W = COLS.length, H = 13, CROSS = new Set([0, 6, 12]);
+const AISLES = COLS.map((c, i) => c === 'A' ? i : -1).filter(i => i >= 0);
+const DEPOT = { x: 0, y: 0 }, CELL_M = 3, STEP = 1 / 9, PAUSE = 0.22;
+const COL = { you: 0xee8a74, algo: 0x8fc7dc, pin: 0xffd68a, upright: 0x2f5672, beam: 0xd9a45c };
+const PRODUCTS = ['Canvas tote','Ceramic mug','A5 notebook','Water bottle','Desk lamp','Phone case','Sneakers, size 8','Hoodie, M','Backpack','Sunglasses','Yoga mat','Headphones','Wall clock','Scented candle','Board game','Rain jacket, L','Lunch box','Gel pens, 12'];
+const idx = (x, y) => y * W + x;
+const isWalk = (x, y) => x >= 0 && y >= 0 && x < W && y < H && (CROSS.has(y) || COLS[x] === 'A');
+const wx = x => x - (W - 1) / 2, wz = y => (H - 1) / 2 - y;
+
+const BINS = [];
+for (let x = 0; x < W; x++) {
+  if (COLS[x] !== 'R') continue;
+  const ax = COLS[x - 1] === 'A' ? x - 1 : x + 1, ai = AISLES.indexOf(ax), side = ax < x ? 1 : 0;
+  for (let y = 0; y < H; y++) {
+    if (CROSS.has(y)) continue;
+    const row = y < 6 ? y : y - 1, bay = (row - 1) * 2 + 1 + side;
+    BINS.push({ x, y, access: { x: ax, y }, code: 'ABCD'[ai] + '-' + String(bay).padStart(2, '0') });
+  }
+}
+
+// ---------- routing ----------
+const bfsCache = new Map();
+function bfs(s) {
+  const k = idx(s.x, s.y);
+  if (bfsCache.has(k)) return bfsCache.get(k);
+  const dist = new Int16Array(W * H).fill(-1), prev = new Int16Array(W * H).fill(-1), q = [k];
+  dist[k] = 0;
+  for (let h = 0; h < q.length; h++) {
+    const c = q[h], x = c % W, y = (c / W) | 0;
+    for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+      const nx = x + dx, ny = y + dy;
+      if (!isWalk(nx, ny)) continue;
+      const n = idx(nx, ny);
+      if (dist[n] >= 0) continue;
+      dist[n] = dist[c] + 1; prev[n] = c; q.push(n);
+    }
+  }
+  const r = { dist, prev }; bfsCache.set(k, r); return r;
+}
+const dist = (a, b) => bfs(a).dist[idx(b.x, b.y)];
+function pathBetween(a, b) {
+  const { prev } = bfs(a), out = [], s = idx(a.x, a.y);
+  let c = idx(b.x, b.y);
+  while (c !== s) { out.push({ x: c % W, y: (c / W) | 0 }); c = prev[c]; }
+  return out.reverse();
+}
+function optimalOrder(pts) { // Held–Karp; pts[0] = depot
+  const n = pts.length - 1, N = 1 << n, D = (i, j) => dist(pts[i], pts[j]);
+  const dp = new Float64Array(N * n).fill(Infinity), par = new Int8Array(N * n).fill(-1);
+  for (let j = 0; j < n; j++) dp[(1 << j) * n + j] = D(0, j + 1);
+  for (let m = 1; m < N; m++) for (let j = 0; j < n; j++) {
+    if (!(m & (1 << j))) continue;
+    const v = dp[m * n + j]; if (v === Infinity) continue;
+    for (let k = 0; k < n; k++) {
+      if (m & (1 << k)) continue;
+      const nm = m | (1 << k), nv = v + D(j + 1, k + 1);
+      if (nv < dp[nm * n + k]) { dp[nm * n + k] = nv; par[nm * n + k] = j; }
+    }
+  }
+  let best = Infinity, last = -1, m = N - 1;
+  for (let j = 0; j < n; j++) { const c = dp[m * n + j] + D(j + 1, 0); if (c < best) { best = c; last = j; } }
+  const order = [];
+  for (let j = last; j !== -1;) { order.push(j); const p = par[m * n + j]; m ^= 1 << j; j = p; }
+  return order.reverse();
+}
+function buildTrack(order) {
+  const cells = [{ ...DEPOT }], stops = [];
+  let cur = DEPOT;
+  for (const pi of order) { const t = picks[pi].bin.access; cells.push(...pathBetween(cur, t)); stops.push({ ci: cells.length - 1, pick: pi }); cur = t; }
+  cells.push(...pathBetween(cur, DEPOT));
+  const keys = [{ ci: 0, t: 0 }], events = [];
+  let t = 0, si = 0;
+  const stopAt = i => { while (si < stops.length && stops[si].ci === i) { events.push({ t, pick: stops[si].pick }); t += PAUSE; keys.push({ ci: i, t }); si++; } };
+  stopAt(0);
+  for (let i = 1; i < cells.length; i++) { t += STEP; keys.push({ ci: i, t }); stopAt(i); }
+  return { cells, keys, events, steps: cells.length - 1, end: t };
+}
+
+// ---------- scene ----------
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+camera.position.set(15, 17, 21);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = 1.25; controls.minZoom = 0.6; controls.maxZoom = 3.5; controls.enablePan = false;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xcdbfa8, 1.9));
+const sun = new THREE.DirectionalLight(0xfff4e0, 2.4);
+sun.position.set(9, 20, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 }); sun.shadow.bias = -0.0005;
+scene.add(sun);
+
+const lam = c => new THREE.MeshLambertMaterial({ color: c });
+const floor = new THREE.Mesh(new THREE.BoxGeometry(W + 5, 0.3, H + 5), lam(0x1b3550));
+floor.position.y = -0.15; floor.receiveShadow = true; scene.add(floor);
+
+const dummy = new THREE.Object3D();
+function instanced(geo, mat, list, colorFn) {
+  const m = new THREE.InstancedMesh(geo, mat, list.length);
+  list.forEach((p, i) => { dummy.position.set(p[0], p[1], p[2]); dummy.scale.set(p[3] || 1, p[4] || 1, p[5] || 1); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); if (colorFn) m.setColorAt(i, colorFn(i)); });
+  m.castShadow = true; m.receiveShadow = true; scene.add(m); return m;
+}
+// walkable tiles + yellow aisle edges
+const tiles = [], strips = [];
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isWalk(x, y)) tiles.push([wx(x), 0.01, wz(y)]);
+instanced(new THREE.BoxGeometry(0.97, 0.03, 0.97), lam(0x5f8ea6), tiles).castShadow = false;
+for (const ax of AISLES) for (const [a, b] of [[1, 5], [7, 11]]) for (const s of [-0.47, 0.47]) strips.push([wx(ax) + s, 0.035, (wz(a) + wz(b)) / 2, 1, 1, b - a + 1]);
+instanced(new THREE.BoxGeometry(0.05, 0.02, 1), lam(0xffd68a), strips).castShadow = false;
+
+// racking
+const ups = [], beams = [], decks = [], cartons = [], rand = mulberry(7);
+const LV = [0.12, 0.9, 1.68];
+for (const b of BINS) {
+  const X = wx(b.x), Z = wz(b.y);
+  for (const dx of [-0.43, 0.43]) for (const dz of [-0.45, 0.45]) ups.push([X + dx, 1.25, Z + dz]);
+  for (const h of [0.82, 1.6, 2.4]) for (const dx of [-0.43, 0.43]) beams.push([X + dx, h, Z]);
+  for (const h of [0.84, 1.62]) decks.push([X, h, Z]);
+  for (const h of LV) { if (rand() < 0.18) continue; const n = rand() < 0.5 ? 1 : 2;
+    for (let i = 0; i < n; i++) { const s = 0.5 + rand() * 0.22, hh = 0.3 + rand() * 0.25; cartons.push([X + (rand() - 0.5) * 0.25, h + hh / 2, Z + (n === 1 ? 0 : (i ? 0.2 : -0.2)), s, hh, n === 1 ? s : 0.36]); } }
+}
+instanced(new THREE.BoxGeometry(0.07, 2.5, 0.07), lam(COL.upright), ups);
+instanced(new THREE.BoxGeometry(0.06, 0.08, 0.92), lam(COL.beam), beams);
+instanced(new THREE.BoxGeometry(0.86, 0.03, 0.9), lam(0x938c9c), decks);
+const cartonCols = [0xc08a52, 0xd4aa74, 0xb07c47, 0xe0bd8a].map(c => new THREE.Color(c));
+instanced(new THREE.BoxGeometry(1, 1, 1), lam(0xffffff), cartons, i => cartonCols[i % 4]);
+
+// dispatch + labels
+const pad = new THREE.Mesh(new THREE.BoxGeometry(0.97, 0.04, 0.97), lam(0x4caf6a)); pad.position.set(wx(0), 0.03, wz(0)); scene.add(pad);
+const bench = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.7, 0.9), lam(0x8a6a4a)); bench.position.set(wx(-1.4), 0.35, wz(0)); bench.castShadow = true; scene.add(bench);
+for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.3, 0.35), lam(cartonCols[i].getHex())); b.position.set(wx(-1.4) - 0.5 + i * 0.5, 0.85, wz(0)); b.castShadow = true; scene.add(b); }
+const dl = label('Dispatch', '#4caf6a', '#0b1626', 2.2); dl.position.set(wx(-1.4), 1.6, wz(0)); scene.add(dl);
+AISLES.forEach((ax, i) => { const s = label('ABCD'[i], '#0b1626', '#fff'); s.position.set(wx(ax), 0.6, wz(-1)); scene.add(s); });
+
+function label(text, bg, fg, wide = 1) {
+  const cv = document.createElement('canvas'); cv.width = 128 * wide; cv.height = 128;
+  const g = cv.getContext('2d'); g.fillStyle = '#0b1626'; g.fillRect(4, 4, cv.width - 8, 120); g.fillStyle = bg; g.fillRect(12, 12, cv.width - 24, 104);
+  g.fillStyle = fg; g.font = `700 ${wide > 1 ? 54 : 76}px 'Alegreya Sans', system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, cv.width / 2, 68);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false })); s.renderOrder = 10; s.scale.set(0.55 * wide, 0.55, 1); return s;
+}
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// trails
+function trailMesh(color, size, opacity) {
+  const m = new THREE.InstancedMesh(new THREE.BoxGeometry(size, 0.02, size), new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity }), 900);
+  m.count = 0; m.renderOrder = 2; m.frustumCulled = false; scene.add(m); return m;
+}
+const preview = trailMesh(COL.you, 0.2, 0.55), trailYou = trailMesh(COL.you, 0.26, 1), trailAlgo = trailMesh(COL.algo, 0.26, 1);
+function addTile(m, c, off) { dummy.position.set(wx(c.x) + off[0], 0.05, wz(c.y) + off[1]); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); m.setMatrixAt(m.count++, dummy.matrix); m.instanceMatrix.needsUpdate = true; }
+
+// pickers
+function makePicker(color) {
+  const g = new THREE.Group();
+  const box = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), lam(c)); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+  const legL = box(0.09, 0.22, 0.1, 0x33343a, -0.06, 0.11, 0), legR = box(0.09, 0.22, 0.1, 0x33343a, 0.06, 0.11, 0);
+  box(0.26, 0.26, 0.16, color, 0, 0.35, 0); box(0.2, 0.2, 0.2, 0xf0c39a, 0, 0.58, 0);
+  box(0.22, 0.07, 0.22, color, 0, 0.71, 0); box(0.22, 0.03, 0.1, color, 0, 0.69, 0.14);
+  box(0.28, 0.16, 0.24, 0x9aa0a8, 0, 0.2, 0.32); box(0.3, 0.03, 0.03, 0x555960, 0, 0.36, 0.19);
+  g.userData = { legL, legR }; g.scale.setScalar(1.3); scene.add(g); return g;
+}
+const pickers = { you: makePicker(COL.you), algo: makePicker(COL.algo) };
+const OFF = { you: [-0.17, 0.17], algo: [0.17, -0.17] };
+function park() { for (const k in pickers) { pickers[k].position.set(wx(DEPOT.x) + OFF[k][0], 0, wz(DEPOT.y) + OFF[k][1] + 0.1); pickers[k].rotation.y = Math.PI; } }
+
+// ---------- game state ----------
+let picks = [], route = [], algoOrder = [], phase = 'plan', race = null, nPicks = 6, orderNo = 0;
+const markerGroup = new THREE.Group(); scene.add(markerGroup);
+const hitboxes = [], pops = [];
+let stats = { games: 0, perfect: 0, best: 0 };
+try { stats = { ...stats, ...JSON.parse(localStorage.getItem('pickpath.stats') || '{}') }; } catch (e) {}
+
+function disposeTree(o) { o.traverse(n => { n.geometry?.dispose(); if (n.material) { n.material.map?.dispose(); n.material.dispose(); } }); }
+function newOrder() {
+  for (const c of [...markerGroup.children]) { markerGroup.remove(c); disposeTree(c); }
+  hitboxes.length = 0;
+  const pool = [...BINS].sort(() => Math.random() - 0.5).slice(0, nPicks);
+  const prods = [...PRODUCTS].sort(() => Math.random() - 0.5);
+  orderNo = 1000 + Math.floor(Math.random() * 9000);
+  picks = pool.map((bin, i) => {
+    const level = 1 + Math.floor(Math.random() * 3), g = new THREE.Group(), X = wx(bin.x), Z = wz(bin.y);
+    const side = bin.access.x > bin.x ? 1 : -1;
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.42), new THREE.MeshLambertMaterial({ color: COL.pin, emissive: 0x6b4a00 }));
+    hl.position.set(X + side * 0.34, LV[level - 1] + 0.16, Z); g.add(hl);
+    const dot = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.03, 0.34), new THREE.MeshBasicMaterial({ color: COL.pin })); dot.position.set(wx(bin.access.x), 0.04, Z); g.add(dot);
+    const pin = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), new THREE.MeshLambertMaterial({ color: COL.pin, emissive: 0x3a2800 }));
+    pin.position.set(X, 3.05, Z); pin.castShadow = true; g.add(pin);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(0.95, 3.4, 0.95), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    hit.position.set(X, 1.7, Z); hit.userData.pick = i; g.add(hit); hitboxes.push(hit);
+    markerGroup.add(g);
+    return { bin, level, code: `${bin.code}-${level}`, product: prods[i % prods.length], g, pin, hl, dot, badges: {}, done: {} };
+  });
+  resetRoute();
+}
+function setBadge(p, who, text) {
+  if (p.badges[who]) { p.g.remove(p.badges[who]); disposeTree(p.badges[who]); delete p.badges[who]; }
+  if (text == null) return;
+  const s = label(String(text), who === 'you' ? '#ee8a74' : '#8fc7dc', '#0b1626');
+  s.position.set(p.pin.position.x + (who === 'you' ? -0.3 : 0.3), 3.65, p.pin.position.z); p.g.add(s); p.badges[who] = s;
+}
+function resetRoute() {
+  route = []; algoOrder = []; phase = 'plan'; race = null;
+  trailYou.count = trailAlgo.count = 0;
+  for (const p of picks) { setBadge(p, 'you'); setBadge(p, 'algo'); p.done = {}; p.pin.material.color.setHex(COL.pin); }
+  park(); updatePreview(); hideResult(); renderPanel();
+}
+function select(i) {
+  if (phase !== 'plan' || route.includes(i)) return;
+  route.push(i); picks[i].pin.material.color.setHex(COL.you); setBadge(picks[i], 'you', route.length);
+  updatePreview(); renderPanel();
+}
+function undo() { if (phase !== 'plan' || !route.length) return; const i = route.pop(); picks[i].pin.material.color.setHex(COL.pin); setBadge(picks[i], 'you'); updatePreview(); renderPanel(); }
+function updatePreview() {
+  preview.count = 0; let cur = DEPOT;
+  for (const i of route) { for (const c of pathBetween(cur, picks[i].bin.access)) addTile(preview, c, [0, 0]); cur = picks[i].bin.access; }
+  preview.instanceMatrix.needsUpdate = true;
+}
+function startRace() {
+  if (route.length !== picks.length || phase !== 'plan') return;
+  algoOrder = optimalOrder([DEPOT, ...picks.map(p => p.bin.access)]);
+  preview.count = 0; trailYou.count = trailAlgo.count = 0;
+  race = { t: 0, speed: 1, tracks: [mk('you', route, trailYou), mk('algo', algoOrder, trailAlgo)] };
+  phase = 'race'; renderPanel();
+  function mk(who, order, trail) { return { who, trail, ...buildTrack(order), k: 0, ev: 0, tiles: 0 }; }
+}
+function step(dt) {
+  if (!race) return;
+  race.t += dt * race.speed;
+  const T = race.t;
+  for (const tr of race.tracks) {
+    const p = pickers[tr.who], off = OFF[tr.who], K = tr.keys;
+    while (tr.k < K.length - 1 && K[tr.k + 1].t <= T) tr.k++;
+    const a = K[tr.k], b = K[Math.min(tr.k + 1, K.length - 1)];
+    const ca = tr.cells[a.ci], cb = tr.cells[b.ci];
+    const f = b.t > a.t ? Math.min(1, (T - a.t) / (b.t - a.t)) : 1;
+    const X = wx(ca.x + (cb.x - ca.x) * f) + off[0], Z = wz(ca.y + (cb.y - ca.y) * f) + off[1];
+    const dx = cb.x - ca.x, dz = -(cb.y - ca.y), moving = (dx || dz) && T < tr.end;
+    if (dx || dz) p.rotation.y = Math.atan2(dx, dz);
+    p.position.set(X, moving ? Math.abs(Math.sin(T * 22)) * 0.05 : 0, Z);
+    p.userData.legL.rotation.x = moving ? Math.sin(T * 22) * 0.6 : 0; p.userData.legR.rotation.x = -p.userData.legL.rotation.x;
+    while (tr.tiles <= a.ci) { addTile(tr.trail, tr.cells[tr.tiles], off); tr.tiles++; }
+    while (tr.ev < tr.events.length && tr.events[tr.ev].t <= T) { const pk = picks[tr.events[tr.ev].pick]; pk.done[tr.who] = true; pop(pk, tr.who); tr.ev++; renderPanel(); }
+  }
+  if (T >= Math.max(...race.tracks.map(t => t.end)) + 0.35) finish();
+}
+function pop(p, who) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), new THREE.MeshBasicMaterial({ color: COL[who], transparent: true }));
+  m.position.copy(p.hl.position); scene.add(m); pops.push({ m, t: 0 });
+}
+function finish() {
+  phase = 'done';
+  const [y, a] = race.tracks; race = null;
+  algoOrder.forEach((pi, n) => setBadge(picks[pi], 'algo', n + 1));
+  const eff = Math.round(a.steps / y.steps * 1000) / 10;
+  stats.games++; if (y.steps === a.steps) stats.perfect++; stats.best = Math.max(stats.best, eff);
+  try { localStorage.setItem('pickpath.stats', JSON.stringify(stats)); } catch (e) {}
+  showResult(y.steps, a.steps, eff); renderPanel();
+}
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+$('seg').innerHTML = [4, 6, 8, 10].map(n => `<button data-n="${n}" aria-pressed="${n === nPicks}">${n} picks</button>`).join('');
+$('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || phase === 'race') return; nPicks = +b.dataset.n; for (const x of $('seg').children) x.setAttribute('aria-pressed', x === b); newOrder(); });
+$('list').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const i = b.dataset.i; select(+i); $('list').querySelector(`[data-i="${i}"]`)?.focus(); } });
+$('undo').onclick = undo; $('clear').onclick = () => phase !== 'race' && resetRoute();
+$('new').onclick = () => phase !== 'race' && newOrder();
+$('race').onclick = () => phase === 'race' ? (race.speed = 6) : startRace();
+$('retry').onclick = resetRoute; $('again').onclick = newOrder;
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z') undo(); if (e.key === 'Escape' && phase === 'done') hideResult(); });
+
+function renderPanel() {
+  $('orderTitle').textContent = `Order #${orderNo}, ${picks.length} lines`;
+  $('status').textContent = phase === 'plan' ? (route.length === picks.length ? 'Route planned. Start the race!' : `Tap the pins in the order you'd pick them (${route.length}/${picks.length}). You start and end at Dispatch.`)
+    : phase === 'race' ? 'Racing: same walking speed, same time per pick.' : 'Done. Blue numbers show the best order.';
+  $('list').innerHTML = picks.map((p, i) => { const n = route.indexOf(i);
+    return `<li><button data-i="${i}" class="${n >= 0 ? 'sel' : ''}"><span class="n">${n >= 0 ? n + 1 : '•'}</span><span><span class="code">${esc(p.code)}</span><br><span class="prod">${esc(p.product)}</span></span><span class="ok">${p.done.you ? '<span style="background:var(--you)">✓</span>' : ''}${p.done.algo ? '<span style="background:var(--algo)">✓</span>' : ''}</span></button></li>`; }).join('');
+  const r = $('race');
+  r.disabled = !(phase === 'race' || (phase === 'plan' && route.length === picks.length));
+  r.textContent = phase === 'race' ? 'Fast-forward' : phase === 'done' ? 'Race finished' : 'Race the algorithm';
+  $('undo').disabled = $('clear').disabled = phase !== 'plan' || !route.length;
+  $('new').disabled = phase === 'race';
+  $('stats').textContent = stats.games ? `${stats.games} played, ${stats.perfect} perfect, best ${stats.best}%` : 'Each tile is about 3 m of walking.';
+}
+function showResult(ys, as, eff) {
+  $('effTxt').textContent = `${eff}% efficient`;
+  $('verdict').textContent = ys === as ? 'Perfect route. The algorithm could not beat you.' : eff >= 95 ? 'Warehouse veteran. Nearly optimal.' : eff >= 85 ? 'Solid picker. A few metres to find.' : eff >= 70 ? 'Getting there. Look for one-way sweeps.' : 'The scenic route. Try fewer aisle changes.';
+  const max = Math.max(ys, as);
+  $('bars').innerHTML = [['You', ys, 'var(--you)'], ['Algorithm', as, 'var(--algo)']].map(([n, v, c]) => `<div class="bar"><span>${n}</span><div style="width:${v / max * 100}%;background:${c}"></div><b>${v * CELL_M} m</b></div>`).join('');
+  $('seq').textContent = 'Best order: ' + algoOrder.map(i => picks[i].code).join(', ');
+  $('res').classList.add('on'); $('again').focus();
+}
+function hideResult() { $('res').classList.remove('on'); }
+$('res').addEventListener('click', e => { if (e.target.id === 'res') hideResult(); });
+
+// pointer: click pins, hover tooltip
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), tip = $('tip');
+let down = null;
+function hitAt(e) { const r = canvas.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, camera); return ray.intersectObjects(hitboxes, false)[0]; }
+canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+canvas.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) { const h = hitAt(e); if (h) select(h.object.userData.pick); } down = null; });
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  const h = hitAt(e); canvas.style.cursor = h && phase === 'plan' ? 'pointer' : 'grab';
+  if (h) { const p = picks[h.object.userData.pick]; tip.textContent = `${p.code}, ${p.product}`; tip.style.display = 'block'; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; } else tip.style.display = 'none';
+});
+
+function resize() {
+  const w = innerWidth, h = innerHeight, aspect = w / h, mobile = w <= 760;
+  renderer.setSize(w, h, false);
+  const F = Math.max(16, (mobile ? 22 : 19) / aspect);
+  Object.assign(camera, { left: -F * aspect / 2, right: F * aspect / 2, top: F / 2, bottom: -F / 2 });
+  if (mobile) camera.setViewOffset(w, h, 0, h * 0.2, w, h); else camera.setViewOffset(w, h, 170, 0, w, h);
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  step(dt);
+  for (const p of picks) { p.pin.position.y = 3.05 + Math.sin(t * 2.4 + p.bin.x) * 0.07; p.pin.rotation.y = t * 0.8; }
+  for (let i = pops.length - 1; i >= 0; i--) { const o = pops[i]; o.t += dt; o.m.position.y += dt * 1.6; o.m.material.opacity = 1 - o.t / 0.7; if (o.t > 0.7) { scene.remove(o.m); disposeTree(o.m); pops.splice(i, 1); } }
+  controls.update(); renderer.render(scene, camera);
+});
+newOrder();
+</script>
+</body>
+</html>

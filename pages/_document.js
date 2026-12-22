@@ -1,17 +1,13 @@
-import { ColorModeScript } from '@chakra-ui/react'
 import NextDocument, { Html, Head, Main, NextScript } from 'next/document'
-import theme from '../libs/theme'
-import { tweaksBootScript } from '../components/tweaks'
 
 export default class Document extends NextDocument {
   render() {
     return (
-      <Html lang="en">
+      <Html lang="en" data-theme="dark" style={{ colorScheme: 'dark' }}>
         <Head>
-          <script dangerouslySetInnerHTML={{ __html: tweaksBootScript }} />
+          <meta name="theme-color" content="#0b1626" />
         </Head>
-        <body>
-          <ColorModeScript initialColorMode={theme.config.initialColorMode} />
+        <body className="chakra-ui-dark">
           <Main />
           <NextScript />
         </body>

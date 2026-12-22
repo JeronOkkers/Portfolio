@@ -1,27 +1,14 @@
-import {
-  ChakraProvider,
-  cookieStorageManagerSSR,
-  cookieStorageManager
-} from '@chakra-ui/react'
+import { ChakraProvider } from '@chakra-ui/react'
 import theme from '../libs/theme'
 
-export default function Chakra({ cookies, children }) {
-  const colorModeManager =
-    typeof cookies === 'string'
-      ? cookieStorageManagerSSR(cookies)
-      : cookieStorageManager // same cookie on every page, so the theme sticks
+// The site has one look, so ignore any light/dark choice an earlier version
+// saved in the visitor's cookies.
+const alwaysDark = { type: 'cookie', ssr: true, get: () => 'dark', set: () => {} }
 
+export default function Chakra({ children }) {
   return (
-    <ChakraProvider theme={theme} colorModeManager={colorModeManager}>
+    <ChakraProvider theme={theme} colorModeManager={alwaysDark}>
       {children}
     </ChakraProvider>
   )
-}
-
-export async function getServerSideProps({ req }) {
-  return {
-    props: {
-      cookies: req.headers.cookie ?? ''
-    }
-  }
 }

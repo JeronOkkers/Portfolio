@@ -6,13 +6,10 @@ export const Title = ({ children }) => (
     <Link
       as={NextLink}
       href="/works"
-      fontFamily="mono"
-      fontSize="xs"
-      letterSpacing="0.12em"
     >
-      ← ALL WORK
+      All work
     </Link>
-    <Heading as="h1" fontSize={['4xl', '5xl']} lineHeight={1.05} mt={3}>
+    <Heading as="h1" fontSize={['4xl', '5xl']} lineHeight={1.15} mt={3}>
       {children}
     </Heading>
   </Box>
@@ -26,9 +23,10 @@ export const Meta = ({ children }) => (
   <Badge
     bg="transparent"
     color="var(--accent)"
-    fontFamily="mono"
-    fontWeight={500}
-    letterSpacing="0.1em"
+    fontSize="md"
+    textTransform="none"
+    px={0}
+    fontWeight={700}
     mr={2}
     minW="80px"
   >

@@ -1,6 +1,5 @@
 import { forwardRef } from 'react'
 import NextLink from 'next/link'
-import Image from 'next/image'
 import {
   Container,
   Box,
@@ -11,11 +10,9 @@ import {
   MenuItem,
   MenuList,
   MenuButton,
-  IconButton,
-  Button
+  IconButton
 } from '@chakra-ui/react'
 import { HamburgerIcon } from '@chakra-ui/icons'
-import ThemeToggleButton from './theme-toggle-button'
 
 const links = [
   { href: '/works', label: 'Work' },
@@ -30,9 +27,10 @@ const NavLink = ({ href, path, children }) => {
       as={NextLink}
       href={href}
       scroll={false}
-      fontSize="sm"
+      textDecoration="none"
+      fontSize="md"
       color={active ? 'var(--ink)' : 'var(--ink-soft)'}
-      fontWeight={active ? 600 : 400}
+      fontWeight={500}
       _hover={{ color: 'var(--ink)', textDecoration: 'none' }}
       position="relative"
       _after={
@@ -63,16 +61,11 @@ const Navbar = ({ path }) => (
     as="nav"
     w="100%"
     zIndex={10}
-    bg="color-mix(in srgb, var(--paper) 78%, transparent)"
-    css={{ backdropFilter: 'blur(12px)' }}
-    borderBottom="1px solid var(--line)"
+    bg="rgba(11, 22, 38, 0.94)"
   >
-    <Container maxW="container.xl" px={[4, 6, 8]} py={3} display="flex" alignItems="center">
-      <Link as={NextLink} href="/" _hover={{ textDecoration: 'none' }} display="flex" alignItems="center" gap={2}>
-        <Box borderRadius="full" overflow="hidden" w="26px" h="26px">
-          <Image src="/images/mark.png" width={26} height={26} alt="" />
-        </Box>
-        <Text fontFamily="heading" fontSize="xl" color="var(--ink)">
+    <Container maxW="container.xl" px={[4, 6, 8]} py={2} display="flex" alignItems="center">
+      <Link as={NextLink} href="/" textDecoration="none" _hover={{ textDecoration: 'none' }} display="flex" alignItems="center" gap={2}>
+        <Text fontFamily="heading" fontSize="2xl" lineHeight={1.5} color="var(--ink)">
           Jeron Okkers
         </Text>
       </Link>
@@ -86,37 +79,29 @@ const Navbar = ({ path }) => (
         <Link
           href="https://github.com/JeronOkkers"
           target="_blank"
-          fontSize="sm"
+          fontSize="md"
+          fontWeight={500}
+          textDecoration="none"
           color="var(--ink-soft)"
           _hover={{ color: 'var(--ink)', textDecoration: 'none' }}
         >
-          GitHub ↗
+          GitHub
         </Link>
       </HStack>
 
-      <HStack spacing={2} ml={{ base: 'auto', md: 6 }}>
-        <ThemeToggleButton />
-        <Button
-          as={NextLink}
-          href="/works"
-          variant="ink"
-          size="sm"
-          px={4}
-          display={{ base: 'none', md: 'inline-flex' }}
-        >
-          See my work
-        </Button>
+      <HStack spacing={2} ml={{ base: 'auto', md: 0 }}>
         <Box display={{ base: 'inline-block', md: 'none' }}>
           <Menu isLazy id="navbar-menu">
             <MenuButton
               as={IconButton}
               icon={<HamburgerIcon />}
               variant="outline"
+              color="var(--ink)"
               borderColor="var(--line)"
               aria-label="Menu"
-              borderRadius="full"
+              borderRadius="6px"
             />
-            <MenuList bg="var(--card)" borderColor="var(--line)">
+            <MenuList bg="var(--card)" borderColor="var(--line)" borderRadius="6px">
               <MenuItem as={MenuLink} href="/" bg="transparent">Home</MenuItem>
               {links.map(l => (
                 <MenuItem key={l.href} as={MenuLink} href={l.href} bg="transparent">
@@ -124,7 +109,7 @@ const Navbar = ({ path }) => (
                 </MenuItem>
               ))}
               <MenuItem as={Link} href="https://github.com/JeronOkkers" target="_blank" bg="transparent">
-                GitHub ↗
+                GitHub
               </MenuItem>
             </MenuList>
           </Menu>

@@ -2,15 +2,30 @@
 // the Works grid and each /works/[slug] page are generated from it.
 //
 // status: 'live' | 'in-development' | 'paused' | 'academic' | 'archived'
-// accent: two colours used for the generated project tile
+// drawing: which object in components/line-art.js is the cover
 
 const projects = [
+  {
+    slug: 'order-tracker',
+    title: 'Order Tracker',
+    year: '2026–',
+    status: 'live',
+    summary:
+      'Type in an order number and see where it is: picked, packed, waybill created, collected. It works like courier tracking, but for everything that happens before the courier arrives.',
+    description: [
+      'Answering "where is this order?" used to mean checking several systems by hand. The tracker brings those steps into one timeline per order, so a manager can answer it in seconds.',
+      'A scheduled SQL job picks up only what changed since the last run and refreshes a separate reporting table every few minutes. The screens read that table, so nobody looking up an order slows down the live warehouse system. A quick report came first, then an ASP.NET Core web app with its own sign-in and a page that shows whether the background jobs are healthy.',
+      'I ran it as a proper project: proposal and sign-off, mockups, read-only access to the source systems, decision records, a runbook and a Git history, so someone else could take it over.'
+    ],
+    stack: ['ASP.NET Core', 'C#', 'SQL Server', 'T-SQL', 'SSRS'],
+    platform: 'Internal web app',
+    drawing: 'parcel'
+  },
   {
     slug: 'os-label-printer',
     title: 'OS Label Printer',
     year: '2025–',
     status: 'live',
-    featured: true,
     summary:
       'Full-stack web app that pulls product data from the Cin7 / DEAR inventory API and prints barcode labels straight to Zebra thermal printers.',
     description: [
@@ -20,14 +35,13 @@ const projects = [
     ],
     stack: ['JavaScript', 'Cin7 / DEAR API', 'JsBarcode', 'Zebra ZD230'],
     platform: 'Web (internal tool)',
-    accent: ['#f6ad55', '#c05621']
+    drawing: 'printer'
   },
   {
     slug: 'warehouse-process-automation',
     title: 'Warehouse Process Automation',
     year: '2026',
     status: 'live',
-    featured: true,
     summary:
       'Scan-validation and workflow improvements for a live warehouse management system — picking, packing, receiving, replenishment and returns.',
     description: [
@@ -37,7 +51,7 @@ const projects = [
     ],
     stack: ['SQL Server', 'T-SQL', 'WMS workflows', 'HTML / JavaScript'],
     platform: 'Internal tooling',
-    accent: ['#f6ad55', '#9c4221']
+    drawing: 'scanner'
   },
   {
     slug: 'ops-dashboards',
@@ -52,7 +66,7 @@ const projects = [
     ],
     stack: ['SQL Server', 'SSRS', 'T-SQL'],
     platform: 'Web dashboards',
-    accent: ['#4fd1c5', '#2c7a7b']
+    drawing: 'monitor'
   },
   {
     slug: 'erp-integrations-alerting',
@@ -67,7 +81,7 @@ const projects = [
     ],
     stack: ['PowerShell', 'T-SQL', 'REST APIs', 'Microsoft Teams'],
     platform: 'Back-end automation',
-    accent: ['#b794f4', '#6b46c1']
+    drawing: 'plug'
   },
   {
     slug: 'it-ticketing',
@@ -82,14 +96,13 @@ const projects = [
     ],
     stack: ['Web app', 'SQL', 'Networking'],
     platform: 'Internal web app',
-    accent: ['#fc8181', '#c53030']
+    drawing: 'ticket'
   },
   {
     slug: 'statnav',
     title: 'StatNav',
     year: '2026–',
     status: 'in-development',
-    featured: true,
     summary:
       'Workforce management SaaS for marketing-activation teams — shifts, attendance and breaks across clients and activations.',
     description: [
@@ -99,14 +112,70 @@ const projects = [
     ],
     stack: ['Expo / React Native', 'Next.js', 'Supabase', 'PostgreSQL', 'TypeScript'],
     platform: 'iOS / Android / Web',
-    accent: ['#63b3ed', '#2b6cb0']
+    drawing: 'phone'
+  },
+  {
+    slug: 'pick-path',
+    title: 'Pick Path',
+    year: '2026',
+    status: 'live',
+    summary:
+      'A small 3D warehouse game. Plan your route to every pick, then race an algorithm that always finds the shortest one.',
+    description: [
+      'You get a pick list and a voxel warehouse. Tap the pins in the order you would walk them, press race, and see how many metres you wasted.',
+      'Walking distances come from a breadth-first search over the floor grid, because pickers cannot walk through racking. The best route is then solved exactly with the Held–Karp algorithm for the travelling salesman problem. The orders, products and locations are all made up.'
+    ],
+    stack: ['Three.js', 'JavaScript', 'Graph search', 'Dynamic programming'],
+    platform: 'Browser game',
+    website: '/play/pick-path.html',
+    websiteLabel: 'Play Pick Path',
+    drawing: 'route'
+  },
+  {
+    slug: 'dot-home',
+    title: 'Dot Home',
+    year: '2026',
+    status: 'in-development',
+    summary:
+      'My own Android home screen: dot-matrix cards, swipeable pages, real widgets and an app drawer that sorts itself into groups.',
+    description: [
+      'I wanted a dot-matrix home screen without stacking up five different customisation apps, so I started a launcher of my own. It is the home app on my Samsung.',
+      'It hosts real Android widgets, groups the app drawer by type, and has pages and a dock. GitHub Actions builds the APK and takes screenshots on an emulator.'
+    ],
+    stack: ['Kotlin', 'Jetpack Compose', 'GitHub Actions'],
+    platform: 'Android',
+    drawing: 'dots'
+  },
+  {
+    slug: 'mini-wms',
+    title: 'MiniWMS',
+    year: '2026',
+    status: 'in-development',
+    summary:
+      'A tiny warehouse system in plain Python, written and debugged by hand to learn the language properly.',
+    description: [
+      'I work with a full warehouse management system every day, so rebuilding the basics from scratch is a good way to learn Python. No frameworks, just the language.'
+    ],
+    stack: ['Python'],
+    platform: 'Command line',
+    drawing: 'terminal'
+  },
+  {
+    slug: 'xls-viewer',
+    title: "Dad's XLS Viewer",
+    year: '2026',
+    status: 'live',
+    summary: 'My dad needed to open Excel files on his phone, so I built him an app that does that.',
+    description: ['One user, one job: open a spreadsheet on a phone and read it.'],
+    stack: ['Mobile app'],
+    platform: 'Phone',
+    drawing: 'sheet'
   },
   {
     slug: 'cmcs',
     title: 'Contract Monthly Claim System',
     year: '2025',
     status: 'academic',
-    featured: true,
     summary:
       'ASP.NET Core MVC app for submitting and approving lecturer claims, with four roles, encrypted documents and a multi-stage approval workflow.',
     description: [
@@ -115,7 +184,7 @@ const projects = [
     ],
     stack: ['C#', '.NET 8', 'ASP.NET Core MVC', 'EF Core', 'SQL Server', 'ASP.NET Identity'],
     platform: 'Web',
-    accent: ['#b794f4', '#553c9a']
+    drawing: 'folder'
   },
   {
     slug: 'true-storie',
@@ -129,7 +198,7 @@ const projects = [
     ],
     stack: ['Next.js', 'Sanity CMS', 'Vercel'],
     platform: 'Web',
-    accent: ['#f687b3', '#97266d']
+    drawing: 'book'
   },
   {
     slug: 'portfolio',
@@ -137,16 +206,17 @@ const projects = [
     year: '2023–',
     status: 'live',
     summary:
-      'The site you are on — an editorial, print-inspired design in Next.js with a live Tweaks panel and a health dashboard.',
+      'The site you are on. Move your mouse over the shelves on the home page, and check the health page, which runs off my watch.',
     description: [
       'Started from a template in 2023 and rebuilt in 2026 to reflect where I actually am now.',
-      'The Table Mountain on the home page is an original woodblock-print-style SVG, coloured from CSS variables so it follows the Tweaks panel (accent ink, paper tone) and dark mode. The Health page reads my own fitness data on the server and caches it, so visitors never have to sign in to anything.'
+      'The home page is a small scene about my job: someone with a lantern in a very big warehouse. I love anime and quiet, moody games, and wanted the site to feel like a still from one. The art is original and drawn in SVG, and the shelves are generated in code.',
+      'The health page reads my own fitness data on the server and caches it, so visitors never have to sign in to anything.'
     ],
     stack: ['Next.js', 'React', 'Chakra UI', 'SVG', 'Chart.js', 'Vercel'],
     platform: 'Web',
     source: 'https://github.com/JeronOkkers/Portfolio',
     website: 'https://jeronokkers.vercel.app',
-    accent: ['#4fd1c5', '#285e61']
+    drawing: 'lantern'
   },
   {
     slug: 'pdf-timetable-parser',
@@ -160,7 +230,7 @@ const projects = [
     ],
     stack: ['Python', 'PDF parsing'],
     platform: 'CLI',
-    accent: ['#68d391', '#276749']
+    drawing: 'page'
   },
   {
     slug: 'dailydare',
@@ -174,9 +244,13 @@ const projects = [
     ],
     stack: ['React Native', 'Expo', 'JavaScript'],
     platform: 'Android / iOS',
-    accent: ['#fc8181', '#9b2c2c']
+    drawing: 'clipboard'
   }
 ]
+
+// Home page picks, in order. The first one gets the big slot.
+const home = ['order-tracker', 'os-label-printer', 'warehouse-process-automation', 'pick-path', 'statnav', 'dot-home']
+export const featured = home.map(slug => projects.find(p => p.slug === slug))
 
 export const statusLabel = {
   live: 'Live',
@@ -184,14 +258,6 @@ export const statusLabel = {
   paused: 'Paused',
   academic: 'Academic',
   archived: 'Archived'
-}
-
-export const statusColor = {
-  live: 'green',
-  'in-development': 'blue',
-  paused: 'yellow',
-  academic: 'purple',
-  archived: 'gray'
 }
 
 export default projects

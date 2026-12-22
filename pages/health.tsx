@@ -32,6 +32,7 @@ import type {
   HealthResponse,
   HealthSummary, SeriesPoint, SleepStage } from '../libs/health/types'
 
+ChartJS.defaults.color = '#b9ceda'
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Tooltip, Filler)
 
 const fmtDuration = (ms: number) => {
@@ -57,16 +58,16 @@ const daysAgo = (t: number, now: number, offsetMin: number) => {
 }
 
 const STAGE_META: { key: SleepStage; label: string; color: string }[] = [
-  { key: 'deep', label: 'Deep', color: '#553c9a' },
-  { key: 'light', label: 'Light', color: '#805ad5' },
-  { key: 'rem', label: 'REM', color: '#b794f4' },
-  { key: 'asleep', label: 'Asleep', color: '#9f7aea' },
-  { key: 'awake', label: 'Awake', color: '#f6ad55' }
+  { key: 'deep', label: 'Deep', color: '#4f7fa6' },
+  { key: 'light', label: 'Light', color: '#8fb9cc' },
+  { key: 'rem', label: 'REM', color: '#d6e8f0' },
+  { key: 'asleep', label: 'Asleep', color: '#8fb9cc' },
+  { key: 'awake', label: 'Awake', color: '#ffd68a' }
 ]
 
 const Card = ({ children, ...rest }: any) => {
   return (
-    <Box bg="var(--card)" border="1px solid var(--line)" borderRadius="xl" p={4} {...rest}>
+    <Box bg="var(--card)" borderRadius="6px" p={4} {...rest}>
       {children}
     </Box>
   )
@@ -109,8 +110,8 @@ const Dashboard = ({
   const off = data.timezoneOffsetMinutes
   const accent =
     typeof window !== 'undefined'
-      ? getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#d2452f'
-      : '#d2452f'
+      ? getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#ffd68a'
+      : '#ffd68a'
   const gridColor = useColorModeValue('rgba(0,0,0,0.06)', 'rgba(255,255,255,0.08)')
   const steps = series(data.steps.hourly, off)
   const hr = series(data.heartRate.hourly, off)
@@ -238,13 +239,13 @@ const Dashboard = ({
                   datasets: [
                     {
                       data: hr.values,
-                      borderColor: '#e53e3e',
-                      backgroundColor: 'rgba(229,62,62,0.12)',
+                      borderColor: '#e8836f',
+                      backgroundColor: 'rgba(232,131,111,0.12)',
                       fill: true,
                       tension: 0.35,
                       // with only a few readings a line has nothing to join, so show dots
                       pointRadius: hr.values.length < 8 ? 3 : 0,
-                      pointBackgroundColor: '#e53e3e'
+                      pointBackgroundColor: '#e8836f'
                     }
                   ]
                 }}
@@ -299,7 +300,7 @@ const Dashboard = ({
                   datasets: [
                     {
                       data: data.week.sleep.map(d => Math.round((d.asleepMs / 3600000) * 10) / 10),
-                      backgroundColor: '#805ad5',
+                      backgroundColor: '#8fb9cc',
                       borderRadius: 4
                     }
                   ]
@@ -378,10 +379,10 @@ const HealthPage = () => {
 
   return (
     <Layout title="Health">
-      <Container>
-        <Section delay={0.1}>
-          <SectionHeading eyebrow="Health">
-            Keeping the <em>body</em> running too.
+      <Container maxW="container.md" px={0}>
+        <Section>
+          <SectionHeading as="h1">
+            Keeping the body running
           </SectionHeading>
           <Text mb={6} opacity={0.85}>
             Live data from my Galaxy Watch, updated automatically throughout
@@ -390,7 +391,7 @@ const HealthPage = () => {
 
           {!data && !error && (
             <Box textAlign="center" py={10}>
-              <Spinner size="xl" color="var(--accent)" />
+              <Spinner size="xl" color="var(--ink)" />
             </Box>
           )}
           {error && <Text>Couldn&apos;t load health data right now.</Text>}

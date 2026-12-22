@@ -1,11 +1,10 @@
 import Head from 'next/head'
 import Navbar from '../navbar'
 import Footer from '../footer'
-import Tweaks from '../tweaks'
 import { Box, Container } from '@chakra-ui/react'
 
 const description =
-  'Jeron Okkers — application developer and Computer Science student in Cape Town. Building practical software for warehouses, workforces and the web.'
+  'Jeron Okkers, developer in Cape Town, who looks after warehouse systems by day and builds apps and games after hours.'
 
 const Main = ({ children, router }) => {
   const isHome = router.pathname === '/'
@@ -21,17 +20,22 @@ const Main = ({ children, router }) => {
         <meta name="twitter:card" content="summary" />
         <link rel="icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <title>Jeron Okkers — Developer</title>
+        <title>Jeron Okkers, developer</title>
       </Head>
 
       <Navbar path={router.asPath} />
 
-      <Container maxW={isHome ? 'container.xl' : 'container.md'} pt={24} px={[4, 6, 8]}>
-        {children}
+      {/* the home page runs edge to edge and sets its own containers */}
+      {isHome ? (
+        children
+      ) : (
+        <Container maxW={router.pathname === '/works' ? 'container.xl' : 'container.md'} pt={28} px={[4, 6, 8]}>
+          {children}
+        </Container>
+      )}
+      <Container maxW="container.xl" px={[4, 6, 8]}>
         <Footer />
       </Container>
-
-      <Tweaks />
     </Box>
   )
 }

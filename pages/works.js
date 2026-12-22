@@ -1,6 +1,5 @@
 import SectionHeading from '../components/section-heading'
 import {
-  Container,
   SimpleGrid,
   Box,
   Text,
@@ -19,23 +18,23 @@ const Works = ({ repos }) => {
 
   return (
     <Layout title="Works">
-      <Container>
-        <SectionHeading eyebrow="Work">
-          Things I&apos;ve <em>built</em>.
+      <Box>
+        <SectionHeading as="h1">
+          Things I&apos;ve built
         </SectionHeading>
 
-        <Section delay={0.1}>
-          <SimpleGrid columns={[1, 1, 2]} gap={6}>
-            {current.map((p, i) => (
-              <ProjectCard key={p.slug} project={p} index={i} />
+        <Section>
+          <SimpleGrid columns={[1, 2, 3]} columnGap={8} rowGap={12}>
+            {current.map(p => (
+              <ProjectCard key={p.slug} project={p} />
             ))}
           </SimpleGrid>
         </Section>
 
-        <Section delay={0.2}>
-          <Divider my={10} borderColor="var(--line)" />
-          <SectionHeading eyebrow="Earlier projects" />
-          <SimpleGrid columns={[1, 1, 2]} gap={6}>
+        <Section>
+          <Divider my={12} borderColor="var(--line)" opacity={1} />
+          <SectionHeading size="small">Earlier projects</SectionHeading>
+          <SimpleGrid columns={[1, 2, 3]} columnGap={8} rowGap={12}>
             {earlier.map(p => (
               <ProjectCard key={p.slug} project={p} />
             ))}
@@ -43,16 +42,16 @@ const Works = ({ repos }) => {
         </Section>
 
         {repos.length > 0 && (
-          <Section delay={0.3}>
-            <Divider my={10} borderColor="var(--line)" />
-            <SectionHeading eyebrow="More on GitHub" />
+          <Section>
+            <Divider my={12} borderColor="var(--line)" opacity={1} />
+            <SectionHeading size="small">More on GitHub</SectionHeading>
             <SimpleGrid columns={[1, 2]} gap={3}>
               {repos.map(r => (
                 <Box key={r.id}>
                   <Link href={r.html_url} target="_blank" fontWeight="bold">
                     {r.name} <ExternalLinkIcon mx="2px" />
                   </Link>
-                  <Text fontSize="sm" opacity={0.75}>
+                  <Text fontSize="sm" color="var(--ink-soft)">
                     {r.description || r.language || ''}
                   </Text>
                 </Box>
@@ -60,7 +59,7 @@ const Works = ({ repos }) => {
             </SimpleGrid>
           </Section>
         )}
-      </Container>
+      </Box>
     </Layout>
   )
 }

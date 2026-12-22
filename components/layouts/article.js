@@ -12,7 +12,7 @@ const Layout = ({ children, title }) => {
   const t = `${title} - Jeron Okkers`
   return (
     <motion.article
-      initial="hidden"
+      initial={false}
       animate="enter"
       exit="exit"
       variants={variants}

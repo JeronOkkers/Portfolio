@@ -1,6 +1,7 @@
 import {
   Container,
   Badge,
+  Button,
   Link,
   List,
   ListItem,
@@ -18,23 +19,29 @@ import projects, { statusLabel } from '../../data/projects'
 
 const Work = ({ project }) => (
   <Layout title={project.title}>
-    <Container>
+    <Container maxW="70ch" px={0}>
       <Title>
         {project.title}{' '}
-        <Badge fontFamily="mono" fontWeight={400} bg="var(--card)" color="var(--ink-soft)" verticalAlign="middle">
+        <Badge fontFamily="body" fontSize="lg" fontWeight={500} bg="transparent" color="var(--ink-soft)" px={1} verticalAlign="middle">
           {project.year}
         </Badge>
       </Title>
 
       <Box mb={4}>
-        <ProjectCover project={project} height={180} />
+        <ProjectCover project={project} height="280px" />
       </Box>
 
       {project.description.map((para, i) => (
         <P key={i}>{para}</P>
       ))}
 
-      <List ml={4} my={4} spacing={2}>
+      {project.websiteLabel && (
+        <Button as="a" href={project.website} variant="ink" size="lg" mt={2} mb={4}>
+          {project.websiteLabel}
+        </Button>
+      )}
+
+      <List my={6} spacing={3}>
         <ListItem>
           <Meta>Status</Meta>
           <span>{statusLabel[project.status]}</span>
@@ -48,14 +55,14 @@ const Work = ({ project }) => (
           <Wrap as="span" display="inline-flex" spacing={1}>
             {project.stack.map(s => (
               <WrapItem key={s}>
-                <Tag size="sm" bg="var(--card)" color="var(--ink)" border="1px solid var(--line)" borderRadius="full">
+                <Tag bg="var(--card)" color="var(--ink)" borderRadius="4px" fontSize="sm">
                   {s}
                 </Tag>
               </WrapItem>
             ))}
           </Wrap>
         </ListItem>
-        {project.website && (
+        {project.website && !project.websiteLabel && (
           <ListItem>
             <Meta>Website</Meta>
             <Link href={project.website} target="_blank">
